@@ -1,0 +1,36 @@
+version: '3.9'
+
+services:
+
+  app:
+    build: ./php
+    container_name: php_app
+    ports:
+      - "8080:80"
+    volumes:
+      - ./php:/var/www/html
+    depends_on:
+      - banco
+    networks:
+      - rede-app
+
+  banco:
+    image: mysql:8
+    container_name: mysql_app
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: produtos
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - rede-app
+
+volumes:
+  mysql_data:
+
+networks:
+  rede-app:
